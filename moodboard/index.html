@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Maneger Moodboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a living design wall for one person's app idea
+   IDEA a studio pin-up wall: references, notes and swatches taped up as they arrive
+   PICTURE the wall itself, a masonry of pinned cards sorted by lane
+   COLOUR white wall, black ink, one mint field + mint tape; night: black wall, mint ink
+   TYPE Space Grotesk 700 + Inter
+   LAYOUT mint title band across the top with counts; filter row; masonry wall below (3 cols laptop, 2 at 720, 1 phone) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e0d);--ink:light-dark(#111211,#eef1ee);--mute:light-dark(#5b605c,#9aa39d);--card:light-dark(#ffffff,#171917);--edge:light-dark(#e2e5e2,#2a2e2b);--mint:#b8f5d0;--mintk:light-dark(#0f3b25,#b8f5d0);--band:light-dark(#b8f5d0,#121a15);--bandink:light-dark(#0b1a12,#e9fbef);--tape:light-dark(rgba(184,245,208,.85),rgba(184,245,208,.55))}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.top{background:var(--band);color:var(--bandink);border-bottom:1px solid var(--edge)}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.05;text-wrap:balance}
+.sub{margin:10px 0 0;max-width:60ch;opacity:.85}
+.counts{display:flex;gap:22px;flex-wrap:wrap}
+.counts div{display:grid;justify-items:end}
+.counts b{font:700 clamp(28px,4vw,40px)/1 "Space Grotesk",sans-serif}
+.counts span{font-size:13px;opacity:.8;white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:26px}
+.chip{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--bandink);color:var(--band);border-color:var(--bandink)}
+.chip:focus-visible,.card:focus-visible,.x:focus-visible{outline:3px solid var(--mintk);outline-offset:2px}
+.q{flex:1 1 220px;max-width:320px;margin-left:auto;font:16px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid currentColor;background:color-mix(in srgb,var(--band) 70%,white);color:inherit}
+:root[data-theme=dark] .q{background:#0d0e0d}
+.wall{columns:3 300px;column-gap:20px}
+.card{break-inside:avoid;margin:0 0 20px;background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:18px 18px 16px;position:relative;display:block;width:100%;text-align:left;color:inherit;font:inherit}
+.card.img{padding:10px 10px 14px;cursor:zoom-in}
+.card.img img{display:block;width:100%;border-radius:8px;background:var(--edge)}
+.card.img .meta{padding:10px 8px 0}
+.tape{position:absolute;top:-9px;left:50%;width:74px;height:20px;margin-left:-37px;background:var(--tape);transform:rotate(-3deg);border-radius:2px}
+.lane{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);margin-bottom:8px}
+.who{white-space:nowrap}
+.who.you{color:var(--mintk);font-weight:600}
+.card h3{font-size:20px;line-height:1.2;margin-bottom:6px}
+.card p{margin:0;color:var(--ink)}
+.card ul{margin:6px 0 0;padding-left:20px}
+.card li{margin:2px 0}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-top:10px}
+.sw div{line-height:1.25;height:64px;border-radius:8px;border:1px solid var(--edge);display:flex;align-items:flex-end;padding:6px;font-size:13px;font-weight:600}
+.ph{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:10px;margin-top:14px}
+.ph figure{margin:0;display:grid;justify-items:center;gap:6px;text-align:center;font-size:13px;line-height:1.25}
+.ph svg{width:100%;max-width:76px;height:auto}
+.ph .trk{stroke:var(--edge)}
+.ph .arc{stroke:var(--ink)}
+.ph .off .arc{stroke:#8a8f8b}
+.ph .off figcaption{color:var(--mute)}
+.ph .ico{color:var(--ink)}
+.ph .off .ico{color:#8a8f8b}
+.empty{border-style:dashed;background:transparent;text-align:center;padding:34px 18px}
+.empty h3{font-size:18px}
+.empty p{color:var(--mute);font-size:15px;margin-top:6px}
+.none{color:var(--mute);padding:30px 0}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+dialog{border:0;padding:0;background:transparent;max-width:min(1100px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(5,8,6,.82)}
+dialog img{display:block;max-width:100%;max-height:82vh;border-radius:10px}
+dialog p{color:#eef1ee;margin:10px 2px 0}
+.x{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:0;background:#111;color:#fff;font-size:22px;cursor:pointer}
+@media(max-width:600px){.head{grid-template-columns:minmax(0,1fr)}.counts div{justify-items:start}.q{max-width:none;margin-left:0}.wall{columns:1}}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .18s ease}.card.img:hover{transform:rotate(-.6deg) translateY(-2px)}}
+</style>
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>Project Maneger mood board</h1>
+        <p class="sub">Everything that shapes the app: reference images, the feel you're after, must-haves and open questions. New items get pinned here as you send them.</p>
+      </div>
+      <div class="counts" id="counts"></div>
+    </div>
+    <div class="bar" role="toolbar" aria-label="Filter by lane">
+      <span id="chips" style="display:contents"></span>
+      <input class="q" id="q" type="search" placeholder="Search the board" aria-label="Search the board">
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <div class="wall" id="wall"></div>
+    <p class="note" id="foot"></p>
+  </div>
+</main>
+
+<dialog id="lb"><button class="x" id="lbx" aria-label="Close">×</button><img id="lbi" alt=""><p id="lbt"></p></dialog>
+
+<script>
+{
+// Lanes on the wall, in order.
+const LANES=[
+  {id:'refs',name:'References'},
+  {id:'feel',name:'Look & feel'},
+  {id:'must',name:'Must-haves'},
+  {id:'nice',name:'Nice-to-haves'},
+  {id:'tech',name:'Tech & platforms'},
+  {id:'q',name:'Open questions'}
+];
+
+// The board. who: 'you' = from you, 'claude' = suggestion to keep or cut.
+// kind: note | img | swatch | empty
+const ITEMS=[
+  {lane:'refs',kind:'empty',title:'Reference images go here',body:'Send screenshots of apps, sites or anything with the vibe you want, and they get pinned in this lane.'},
+  {lane:'refs',kind:'img',who:'you',src:'refs/ref-01.webp',title:'Big picture cards, soft shapes',body:'Visual idea only: full-bleed picture cards with big text on them, round icon buttons, pill shapes, lots of air.'},
+  {lane:'refs',kind:'img',who:'you',src:'refs/ref-02.png',title:'Chunky rounded tiles',body:'Visual idea only: big friendly text, chunky rounded tiles, progress shown right on the card.'},
+  {lane:'feel',kind:'note',who:'you',title:'Very minimal, made for one person',body:'A private tool, not a product for other people\'s eyes.',list:['No page titles, headings or nav bars','The cards are the screen; nothing competes with them','Big round icon buttons, soft rounded corners, pill shapes','Lots of breathing room']},
+  {lane:'feel',kind:'note',who:'you',title:'References are mood, not colours',body:'The images show the kind of shapes and feel you like. Colours are not taken from them; your own card pictures bring the colour.'},
+  {lane:'must',kind:'phases',who:'you',title:'Phase ring on every card',body:'You set which phase each project is in. The ring is four separate bars, one per phase, and shows that phase\'s icon in the middle. LinkedIn posting still has one bar missing; only Complete fills the ring.',list:['Planning / buying: 1 bar, notebook icon','Working: 2 bars, tools icon','LinkedIn posting: 3 bars, round LinkedIn logo','Complete: all 4 bars, check icon','Paused: a mode, not a phase. Pause icon and the bars turn grey; unpausing returns to the phase it was in']},
+  {lane:'must',kind:'note',who:'you',title:'Home = a grid of project cards',body:'Opening the app shows your projects as big cards and nothing else. Each card has:',list:['A background picture you choose','The project name','The next task written under it','The phase ring with the current phase\'s icon']},
+  {lane:'must',kind:'note',who:'you',title:'Drag to reorder',body:'Drag a card anywhere and the others move out of the way and settle into place. The order is saved and synced.'},
+  {lane:'must',kind:'note',who:'you',title:'Open a card to edit it',body:'Tap a card to open it. Inside you change its details (name, picture, phase, next task) and write in the project\'s notepad.'},
+  {lane:'must',kind:'note',who:'you',title:'One next task, no task list',body:'A project has no list of tasks. It has a single "what\'s next" line: the one thing to do now to move it forward. Tick it when it\'s done: the line clears and asks "what\'s next?" so you type the new one.'},
+  {lane:'must',kind:'note',who:'you',title:'One notepad per project',body:'A single free-text area inside each project for notes and thoughts. Saves as you type.'},
+  {lane:'must',kind:'note',who:'you',title:'Small extras, kept quiet',list:['Undo after deleting a card or ticking the next task by mistake','Due date on the next task, shown only when one is set','Archive finished projects so they leave the home grid']},
+  {lane:'feel',kind:'note',who:'you',title:'Dark theme',body:'The app is dark. Your card pictures and the phase rings are the only things that stand out.'},
+  {lane:'feel',kind:'swatch',who:'you',title:'App colours',body:'A deep green-black ground with soft sage greens. These are the CSS tokens the app will use.',colors:[{name:'background',hex:'#0d1210',on:'#e7eae9'},{name:'text',hex:'#e7eae9',on:'#0d1210'},{name:'primary',hex:'#a3c3b7',on:'#0d1210'},{name:'secondary',hex:'#3a6656',on:'#e7eae9'},{name:'accent',hex:'#62b194',on:'#0d1210'}]},
+  {lane:'must',kind:'note',who:'you',title:'"Next task" under every project',body:'Each project shows the one next task to complete right under its name. This is the main focus of the app: what do I do next to finish this?'},
+  {lane:'must',kind:'note',who:'you',title:'Completion ring per project',body:'A small circular loader on each project with the percentage inside it, showing how complete the project is right now (ref 3).'},
+  {lane:'must',kind:'note',who:'you',title:'Synced everywhere via Firestore',body:'Everything is stored in the cloud on Firebase Firestore, so a change on the phone shows up on the PC and the web straight away.'},
+  {lane:'tech',kind:'note',who:'you',title:'One app, three places',body:'React + Vite for the interface, wrapped with Tauri 2.',list:['Web: runs in any browser','Windows: .exe / .msi installer','Android: .apk / .aab']},
+  {lane:'tech',kind:'note',who:'claude',title:'What Firestore sync needs',list:['One sign-in (just your account) so every device sees the same data; security rules lock it to you only','Firestore for projects and tasks, with live listeners for instant sync','Offline cache on, so it still works without internet and catches up later','Card pictures live on Cloudinary, not in Firestore; Firestore only keeps each picture\'s link']},
+  {lane:'tech',kind:'note',who:'you',title:'Pictures stored on Cloudinary',body:'Card backgrounds are uploaded to Cloudinary, which keeps you off Firebase\'s paid plan.',list:['Upload straight from the app with an unsigned upload preset (no secret key in the app), limited to images and a max size','Save the returned image URL and public_id on the project in Firestore','Ask Cloudinary for a card-sized, auto-format version via the URL (e.g. w_800,f_auto,q_auto), so cards load fast on phone','Deleting an old picture needs a signed request, so at first replaced pictures just stay in your Cloudinary library']},
+  {lane:'tech',kind:'note',who:'claude',title:'How a project is stored',list:['phase: planning, working, posting or complete (you pick it)','paused: true / false, kept separate so the phase survives a pause','order: its spot on the home grid','image: Cloudinary link','notes: the notepad text','nextTask: one line of text, plus an optional due date','archived: true / false']},
+  {lane:'tech',kind:'note',title:'PC is ready to build',body:'Rust, Android NDK r30, Java 21, the Android SDK and the env vars are all installed (5 Dec).'},
+  {lane:'q',kind:'empty',title:'All questions answered',body:'Nothing open right now. New questions land here as the design grows.'}
+];
+
+const UPDATED='7 Dec 2026';
+
+// Phase rings: icons are your Material Symbols files, drawn in the ink colour.
+const ICON={
+  plan:'<path d="M5,21q-0.83,0-1.41-0.59T3,19V5Q3,4.17 3.59,3.59T5,3h8.93l-2,2H5V19H19V12.05l2-2V19q0,0.82-0.59,1.41T19,21H5Zm7-9ZM9,15V10.75l9.18-9.18q0.3-0.3 0.68-0.45q0.38-0.15 0.75-0.15q0.4,0 0.76,0.15q0.36,0.15 0.66,0.45L22.43,3q0.28,0.3 0.43,0.66T23,4.4T22.86,5.14T22.43,5.8L13.25,15H9ZM21.03,4.4L19.63,3l1.4,1.4ZM11,13h1.4l5.8-5.8L17.5,6.5L16.78,5.8L11,11.58V13Zm6.5-6.5L16.78,5.8L17.5,6.5l0.7,0.7L17.5,6.5Z"/>',
+  work:'<path d="M18.9,21l-5.48-5.48l2.1-2.1L21,18.9L18.9,21ZM5.1,21L3,18.9L9.9,12L8.2,10.3L7.5,11L6.23,9.73v2.05l-0.7,0.7L2.5,9.45l0.7-0.7H5.25L4,7.5L7.55,3.95q0.5-0.5 1.07-0.73T9.8,3t1.18,0.22t1.07,0.73l-2.3,2.3L11,7.5L10.3,8.2L12,9.9l2.25-2.25q-0.1-0.27-0.16-0.57t-0.06-0.6q0-1.47 1.01-2.49t2.49-1.01q0.38,0 0.71,0.07q0.34,0.08 0.69,0.23L16.45,5.75l1.8,1.8l2.48-2.48q0.18,0.35 0.24,0.69t0.06,0.71q0,1.48-1.01,2.49Q19,9.98 17.53,9.98q-0.3,0-0.6-0.05q-0.3-0.05-0.57-0.17L5.1,21Z"/>',
+  post:'<image href="refs/linkedin.png" x="0" y="0" width="24" height="24"/>',
+  done:'<path d="M9.55,18l-5.7-5.7l1.43-1.42l4.28,4.28l9.18-9.18L20.15,7.4L9.55,18Z"/>',
+  pause:'<path d="M13,19V5h6V19H13ZM5,19V5h6V19H5Zm10-2h2V7H15V17ZM7,17H9V7H7V17ZM7,7V17V7Zm8,0V17V7Z"/>'
+};
+const PHASES=[
+  {name:'Planning / buying',icon:'plan',n:1},
+  {name:'Working',icon:'work',n:2},
+  {name:'LinkedIn posting',icon:'post',n:3},
+  {name:'Complete',icon:'done',n:4},
+  {name:'Paused',icon:'pause',n:2,off:true}
+];
+// Four separate bars around the ring; n of them are filled.
+const ring=p=>{
+  const r=27,c=2*Math.PI*r,gap=24,seg=c*(90-gap)/360;
+  const bars=[0,1,2,3].map(i=>`<circle class="${i<p.n?'arc':'trk'}" cx="32" cy="32" r="${r}" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="${seg.toFixed(2)} ${c.toFixed(2)}" transform="rotate(${-90+i*90+gap/2} 32 32)"/>`).join('');
+  return `<figure class="${p.off?'off':''}"><svg viewBox="0 0 64 64" role="img" aria-label="${esc(p.name)}">${bars}<svg class="ico" x="20" y="20" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">${ICON[p.icon]}</svg></svg><figcaption>${esc(p.name)}</figcaption></figure>`;
+};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lane='all',q='';
+
+const chips=()=>{
+  const all=[{id:'all',name:'All'}].concat(LANES);
+  $('chips').innerHTML=all.map(l=>{
+    const n=l.id==='all'?ITEMS.filter(i=>i.kind!=='empty').length:ITEMS.filter(i=>i.lane===l.id&&i.kind!=='empty').length;
+    return `<button class="chip" data-l="${l.id}" aria-pressed="${lane===l.id}">${esc(l.name)} ${n}</button>`;
+  }).join('');
+};
+
+const counts=()=>{
+  const real=ITEMS.filter(i=>i.kind!=='empty');
+  const c=[[real.filter(i=>i.kind==='img').length,'reference images'],[real.filter(i=>i.who==='you').length,'from you'],[real.filter(i=>i.lane==='q').length,'open questions']];
+  $('counts').innerHTML=c.map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('');
+};
+
+const card=(it,i)=>{
+  const ln=LANES.find(l=>l.id===it.lane)?.name||'';
+  const who=it.who==='you'?'<span class="who you">From you</span>':it.who==='claude'?'<span class="who">Suggestion</span>':'';
+  const top=`<div class="lane"><span>${esc(ln)}</span>${who}</div>`;
+  const list=it.list?`<ul>${it.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+  if(it.kind==='empty')return `<div class="card empty"><h3>${esc(it.title)}</h3><p>${esc(it.body)}</p></div>`;
+  if(it.kind==='img')return `<button class="card img" data-i="${i}" aria-label="Enlarge ${esc(it.title)}"><span class="tape"></span><img src="${esc(it.src)}" alt="${esc(it.title)}" loading="lazy"><div class="meta">${top}<h3>${esc(it.title)}</h3>${it.body?`<p>${esc(it.body)}</p>`:''}</div></button>`;
+  if(it.kind==='phases')return `<div class="card">${top}<h3>${esc(it.title)}</h3>${it.body?`<p>${esc(it.body)}</p>`:''}<div class="ph">${PHASES.map(ring).join('')}</div>${list}</div>`;
+  if(it.kind==='swatch')return `<div class="card">${top}<h3>${esc(it.title)}</h3>${it.body?`<p>${esc(it.body)}</p>`:''}<div class="sw">${it.colors.map(c=>`<div style="background:${esc(c.hex)};color:${esc(c.on||'#111')}">${c.name?esc(c.name)+'<br>':''}${esc(c.hex)}</div>`).join('')}</div></div>`;
+  return `<div class="card">${top}<h3>${esc(it.title)}</h3>${it.body?`<p>${esc(it.body)}</p>`:''}${list}</div>`;
+};
+
+const render=()=>{
+  const ql=q.toLowerCase();
+  const hasReal=l=>ITEMS.some(i=>i.lane===l&&i.kind!=='empty');
+  const shown=ITEMS.map((it,i)=>[it,i]).filter(([it])=>{
+    if(lane!=='all'&&it.lane!==lane)return false;
+    if(it.kind==='empty'&&(hasReal(it.lane)||ql))return false;
+    if(!ql)return true;
+    return [it.title,it.body,...(it.list||[])].join(' ').toLowerCase().includes(ql);
+  });
+  shown.sort((a,b)=>LANES.findIndex(l=>l.id===a[0].lane)-LANES.findIndex(l=>l.id===b[0].lane));
+  $('wall').innerHTML=shown.length?shown.map(([it,i])=>card(it,i)).join(''):`<p class="none">Nothing matches “${esc(q)}”.</p>`;
+  chips();counts();
+  $('foot').textContent=`Last updated ${UPDATED}. Cards marked “Suggestion” are Claude's starting ideas: keep or cut them.`;
+};
+
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;lane=b.dataset.l;render()});
+$('q').addEventListener('input',e=>{q=e.target.value.trim();render()});
+$('wall').addEventListener('click',e=>{
+  const b=e.target.closest('.card.img');if(!b)return;
+  const it=ITEMS[+b.dataset.i];
+  $('lbi').src=it.src;$('lbi').alt=it.title;$('lbt').textContent=it.title+(it.body?' · '+it.body:'');
+  $('lb').showModal();
+});
+$('lbx').addEventListener('click',()=>$('lb').close());
+$('lb').addEventListener('click',e=>{if(e.target===$('lb'))$('lb').close()});
+render();
+}
+</script>
+</body>
+</html>
