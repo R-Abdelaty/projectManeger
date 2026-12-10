@@ -27,8 +27,8 @@ import {
 } from "./firebase";
 import { Card } from "./components/Card";
 import { Detail } from "./components/Detail";
+import { UpdateBadge } from "./components/UpdateBadge";
 import { ArchiveIcon, BackIcon, PlusIcon } from "./icons";
-
 export type Toast = { text: string; undo?: () => void };
 
 export default function App() {
@@ -79,25 +79,37 @@ export default function App() {
     saveOrder(all.map((p) => p.id));
   }
 
+  // Each open card is a history step, so Android's back button returns to the grid.
+  function show(id: string) {
+    history.pushState({ card: id }, "");
+    setOpenId(id);
+  }
+
+  // Close from outside the card (delete, archive): step back so no stale history step is left.
+  function leaveCard() {
+    if (history.state?.card) history.back();
+    else setOpenId(null);
+  }
+
   function addProject() {
     const order = projects.reduce((m, p) => Math.max(m, p.order), -1) + 1;
     setShowArchived(false);
-    setOpenId(createProject(order));
+    show(createProject(order));
   }
 
   function openCard(id: string) {
     if (justDragged.current) return;
-    setOpenId(id);
+    show(id);
   }
 
   function deleteProject(p: Project) {
-    setOpenId(null);
+    leaveCard();
     removeProject(p.id);
     setToast({ text: `Deleted ${p.name || "project"}`, undo: () => restoreProject(p) });
   }
 
   function toggleArchive(p: Project) {
-    setOpenId(null);
+    leaveCard();
     saveProject(p.id, { archived: !p.archived });
     setToast({
       text: p.archived ? `Back on the grid` : `Archived ${p.name || "project"}`,
@@ -107,6 +119,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <UpdateBadge toast={setToast} />
       {error && <div className="error" role="alert">{error}</div>}
 
       {showArchived && (

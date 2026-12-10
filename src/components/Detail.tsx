@@ -69,7 +69,7 @@ export function Detail({ project, onClose, onDelete, onArchive, toast }: Props) 
     if (t) { t.style.height = "auto"; t.style.height = `${t.scrollHeight}px`; }
   }, [draft.notes]);
 
-  const close = () => {
+  const finish = () => {
     flush();
     const d = draftRef.current;
     const blank = !d.name.trim() && !d.nextTask.trim() && !d.notes.trim() && !projectRef.current.image;
@@ -77,10 +77,23 @@ export function Detail({ project, onClose, onDelete, onArchive, toast }: Props) 
     onClose();
   };
 
+  // Opening a card adds a history step (see openCard in App), so the phone's back button
+  // closes the card instead of leaving the app. Every other way of closing steps back too.
+  const close = () => {
+    if (history.state?.card === p.id) history.back(); // finish() runs on the popstate
+    else finish();
+  };
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    const onPop = () => finish();
     window.addEventListener("keydown", onKey);
-    return () => { window.removeEventListener("keydown", onKey); flush(); };
+    window.addEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("popstate", onPop);
+      flush();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

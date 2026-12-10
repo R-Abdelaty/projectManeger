@@ -6,3 +6,5 @@ dist
 .env.*
 src-tauri/target
 src-tauri/gen/schemas
+*.apk
+RamysLab-setup.exe

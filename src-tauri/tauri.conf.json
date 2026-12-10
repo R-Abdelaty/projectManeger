@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Project Maneger",
+  "productName": "RamysLab",
   "version": "0.1.0",
-  "identifier": "com.projectmaneger.app",
+  "identifier": "com.ramyslab.app",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Project Maneger",
+        "title": "RamysLab",
         "width": 1180,
         "height": 820,
         "minWidth": 380,
@@ -28,7 +28,9 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": [
+      "nsis"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -38,6 +40,18 @@
     ],
     "android": {
       "debugApplicationIdSuffix": ".debug"
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IERFNzg5QUZBQUFCQUM1OTQKUldTVXhicXErcHA0M3BvVUZ2aENrRzU4c0hLTkhmaWxZNkdobGhIY3p6Vk5DRVhudUNtQjVOcVIK",
+      "endpoints": [
+        "https://github.com/R-Abdelaty/projectManeger/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
     }
   }
 }

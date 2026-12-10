@@ -1,0 +1,89 @@
+# Builds RamysLab for Windows and Android and publishes a GitHub release.
+# The installed apps watch the latest release and offer the update (src/updates.ts).
+#
+# Start it with:  npm run release 0.1.1   (bumps the version, tags v0.1.1 and pushes)
+# The release stays a draft until both builds are attached, so apps never see half a release.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  CLOUDNAME: ${{ secrets.CLOUDNAME }}
+  CLOUDINARY_UPLOAD_PRESET: ${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Use the tag as the version
+        shell: bash
+        run: node scripts/set-version.mjs "${GITHUB_REF_NAME#v}"
+      - name: Build the installer and create the draft release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: RamysLab ${{ github.ref_name }}
+          releaseBody: Windows, the x64-setup.exe. Android, RamysLab.apk. Installed apps offer this update themselves.
+          releaseDraft: true
+          includeUpdaterJson: true
+
+  android:
+    needs: windows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Use the tag as the version
+        run: node scripts/set-version.mjs "${GITHUB_REF_NAME#v}"
+      - name: Add the signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/ramyslab-release.jks"
+          printf 'password=%s\nkeyAlias=ramyslab\nstoreFile=%s\n' "$ANDROID_KEYSTORE_PASSWORD" "$RUNNER_TEMP/ramyslab-release.jks" > src-tauri/gen/android/keystore.properties
+      - name: Build the APK
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          npx tauri android build --apk --target aarch64
+          cp src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk RamysLab.apk
+      - name: Attach the APK and publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "$GITHUB_REF_NAME" RamysLab.apk --clobber
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest

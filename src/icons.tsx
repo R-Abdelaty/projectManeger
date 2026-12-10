@@ -48,3 +48,4 @@ export const ArchiveIcon =line(<><rect x="3" y="4" width="18" height="5" rx="1.5
 export const TrashIcon = line(<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />);
 export const CalendarIcon = line(<><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M8 3v4M16 3v4M3 10h18" /></>);
 export const BackIcon = line(<path d="M15 5l-7 7 7 7" />);
+export const UpdateIcon = line(<path d="M12 4v11M7 10l5 5 5-5M5 20h14" />);
